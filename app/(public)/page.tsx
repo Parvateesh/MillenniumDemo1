@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import GiftCardSection from '@/components/GiftCardSection';
 import HeroTag from '@/components/HeroTag';
+import EmailBookingCallout from '@/components/EmailBookingCallout';
 
 export default function HomePage() {
   return (
@@ -27,9 +28,9 @@ export default function HomePage() {
           </div>
           <Link className="gift-hero-chip" href="/gift-cards">🎁 New: Gift cards &amp; eGift cards are here <span>→</span></Link>
           <div className="hero-ctas">
-            <a className="btn btn-primary" href="tel:5017919150">Call to Reserve <span className="btn-arrow">→</span></a>
-            <Link className="btn btn-secondary" href="/menu">View Menu <span className="btn-arrow">→</span></Link>
-            <Link className="btn btn-ghost" href="/parties">Plan a Party</Link>
+            <a className="btn btn-primary" href="mailto:info@millenniumbowllr.com?subject=Party%20%2F%20Event%20Booking">Email to Book a Party or Event <span className="btn-arrow">→</span></a>
+            <Link className="btn btn-secondary" href="/parties">Party Packages <span className="btn-arrow">→</span></Link>
+            <Link className="btn btn-ghost" href="/menu">View Menu</Link>
           </div>
           <div className="hero-stats">
             <div><div className="hero-stat-num" data-count="32">0</div><div className="hero-stat-label">Lanes</div></div>
@@ -56,6 +57,10 @@ export default function HomePage() {
             </span>
           ))}
         </div>
+      </div>
+
+      <div className="home-email-wrap">
+        <EmailBookingCallout />
       </div>
 
       <section className="block">

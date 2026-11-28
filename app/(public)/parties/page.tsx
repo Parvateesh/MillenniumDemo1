@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import EmailBookingCallout from '@/components/EmailBookingCallout';
 
 export const metadata = {
   title: 'Parties & Events — Millennium Bowl | North Little Rock, AR',
@@ -13,6 +14,7 @@ export default function PartiesPage() {
           <span className="hero-tag">Birthday + Corporate Events</span>
           <h1><span className="word">Throw</span> <span className="word">It</span> <span className="word">Here.</span></h1>
           <p className="lede">From 6-year-old birthday parties to 60-person corporate buyouts, our event team handles the food, the lanes, the setup, and the cleanup. You just bring the people.</p>
+          <EmailBookingCallout compact />
         </div>
       </section>
 
@@ -21,7 +23,7 @@ export default function PartiesPage() {
 
           <div className="section-eyebrow">Pick Your Package</div>
           <h2 className="section-title">Birthday <span className="accent">Packages</span></h2>
-          <p className="section-lede">We have packages for every group size and budget. Email or call to check availability and hold your date.</p>
+          <p className="section-lede">We have packages for every group size and budget. Email us to check availability and hold your date.</p>
 
           <div className="event-types">
             <div className="event-card" data-animate="">
@@ -64,6 +66,9 @@ export default function PartiesPage() {
             <div className="section-eyebrow">For Your Office</div>
             <h2 className="section-title">Corporate <span className="accent">Events</span></h2>
             <p className="section-lede">Team-building, holiday parties, client outings, fundraisers. Ten people or two hundred — we&apos;ve done it. Email us for a custom quote.</p>
+            <p style={{ margin: '-0.5rem 0 1.5rem' }}>
+              <a className="btn btn-ghost" href="mailto:info@millenniumbowllr.com?subject=Corporate%20Event%20Booking">info@millenniumbowllr.com →</a>
+            </p>
             <div className="event-types">
               <div className="event-card" data-animate="">
                 <span className="event-tag">Half Buyout</span>

@@ -98,7 +98,7 @@ export default function EventsPage() {
                   <span className="recurring-day">By Appointment</span>
                 </div>
                 <div className="recurring-title">Birthday Parties</div>
-                <p className="recurring-desc">Birthday packages starting at $240 with lanes and bowling included. Book any day of the week.</p>
+                <p className="recurring-desc">Birthday packages starting at $240 with lanes and bowling included. Book any day of the week: email <a href="mailto:info@millenniumbowllr.com?subject=Birthday%20Party%20Booking" style={{ color: 'var(--neon-cyan)' }}>info@millenniumbowllr.com</a>.</p>
               </div>
             </div>
           </div>
@@ -110,7 +110,7 @@ export default function EventsPage() {
         <div className="container">
           <div className="section-eyebrow">Special Events</div>
           <h2 className="section-title">Tournaments &amp; <span className="accent">More</span></h2>
-          <p className="section-lede">We run tournaments, charity nights, and holiday specials throughout the year. The best way to stay in the loop is to follow us on Facebook or give us a call.</p>
+          <p className="section-lede">We run tournaments, charity nights, and holiday specials throughout the year. The best way to stay in the loop is to follow us on Facebook or email us.</p>
           <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
             <a
               className="btn btn-primary"
@@ -120,7 +120,7 @@ export default function EventsPage() {
             >
               Follow on Facebook <span className="btn-arrow">→</span>
             </a>
-            <a className="btn btn-ghost" href="tel:5017919150">(501) 791-9150</a>
+            <a className="btn btn-ghost" href="mailto:info@millenniumbowllr.com?subject=Event%20Inquiry">info@millenniumbowllr.com</a>
           </div>
         </div>
       </section>
@@ -138,8 +138,8 @@ export default function EventsPage() {
               </p>
             </div>
             <div className="events-notify-actions">
-              <Link className="btn btn-primary" href="/parties">See Party Packages <span className="btn-arrow">→</span></Link>
-              <Link className="btn btn-ghost" href="/contact">Get a Quote</Link>
+              <a className="btn btn-primary" href="mailto:info@millenniumbowllr.com?subject=Private%20Event%20Booking">Email to Book <span className="btn-arrow">→</span></a>
+              <Link className="btn btn-ghost" href="/parties">See Party Packages</Link>
             </div>
           </div>
         </div>
