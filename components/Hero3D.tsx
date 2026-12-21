@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type * as THREE from 'three';
+import { currentSeason } from '@/lib/season';
 
 /**
  * 3D bowling lane behind the home-page hero.
@@ -32,6 +33,7 @@ export default function Hero3D() {
     import('three').then((THREE) => {
       if (disposed) return;
 
+      const xmas = currentSeason() === 'christmas';
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const isSmall = () => window.innerWidth < 900;
       const lowPower = isSmall() || (navigator.hardwareConcurrency || 4) <= 4;
@@ -56,10 +58,10 @@ export default function Hero3D() {
       const key = new THREE.DirectionalLight(0xffffff, 1.4);
       key.position.set(4, 10, 6);
       scene.add(key);
-      const pinkLight = new THREE.PointLight(0xff2e93, 30, 18, 1.6);
+      const pinkLight = new THREE.PointLight(xmas ? 0xff2030 : 0xff2e93, 30, 18, 1.6);
       pinkLight.position.set(-2.2, 1.6, -6);
       scene.add(pinkLight);
-      const cyanLight = new THREE.PointLight(0x00f0ff, 30, 18, 1.6);
+      const cyanLight = new THREE.PointLight(xmas ? 0x20e060 : 0x00f0ff, 30, 18, 1.6);
       cyanLight.position.set(2.2, 1.6, -6);
       scene.add(cyanLight);
       const pinLight = new THREE.PointLight(0xffe6c0, 28, 10, 1.5);
@@ -181,23 +183,40 @@ export default function Hero3D() {
       ballCanvas.width = 512;
       ballCanvas.height = 256;
       const bc = ballCanvas.getContext('2d')!;
-      const grad = bc.createLinearGradient(0, 0, 512, 256);
-      grad.addColorStop(0, '#ff2e93');
-      grad.addColorStop(0.5, '#9d4edd');
-      grad.addColorStop(1, '#00f0ff');
-      bc.fillStyle = grad;
-      bc.fillRect(0, 0, 512, 256);
-      // swirl
-      bc.strokeStyle = 'rgba(255,255,255,0.18)';
-      bc.lineWidth = 10;
-      for (let i = 0; i < 6; i++) {
-        bc.beginPath();
-        for (let x = 0; x <= 512; x += 8) {
-          const y = 128 + Math.sin(x / 40 + i) * 60 + (i - 3) * 22;
-          if (x === 0) bc.moveTo(x, y);
-          else bc.lineTo(x, y);
+      if (xmas) {
+        // Christmas ornament: deep red with gold and green bands and little snowflakes
+        const g2 = bc.createLinearGradient(0, 0, 0, 256);
+        g2.addColorStop(0, '#7a0010');
+        g2.addColorStop(0.5, '#e0102e');
+        g2.addColorStop(1, '#7a0010');
+        bc.fillStyle = g2;
+        bc.fillRect(0, 0, 512, 256);
+        for (const [y, h, c] of [[70, 14, '#ffd34d'], [88, 6, '#1f9d4c'], [168, 6, '#1f9d4c'], [176, 14, '#ffd34d']] as [number, number, string][]) {
+          bc.fillStyle = c;
+          bc.fillRect(0, y, 512, h);
         }
-        bc.stroke();
+        bc.fillStyle = 'rgba(255,255,255,0.85)';
+        bc.font = '22px sans-serif';
+        for (let i = 0; i < 10; i++) bc.fillText('❄', 20 + i * 52, i % 2 ? 140 : 40);
+      } else {
+        const grad = bc.createLinearGradient(0, 0, 512, 256);
+        grad.addColorStop(0, '#ff2e93');
+        grad.addColorStop(0.5, '#9d4edd');
+        grad.addColorStop(1, '#00f0ff');
+        bc.fillStyle = grad;
+        bc.fillRect(0, 0, 512, 256);
+        // swirl
+        bc.strokeStyle = 'rgba(255,255,255,0.18)';
+        bc.lineWidth = 10;
+        for (let i = 0; i < 6; i++) {
+          bc.beginPath();
+          for (let x = 0; x <= 512; x += 8) {
+            const y = 128 + Math.sin(x / 40 + i) * 60 + (i - 3) * 22;
+            if (x === 0) bc.moveTo(x, y);
+            else bc.lineTo(x, y);
+          }
+          bc.stroke();
+        }
       }
       // finger holes
       bc.fillStyle = '#12051f';
@@ -210,9 +229,97 @@ export default function Hero3D() {
       ballTex.colorSpace = THREE.SRGBColorSpace;
       const ball = new THREE.Mesh(
         new THREE.SphereGeometry(BALL_R, lowPower ? 24 : 40, lowPower ? 16 : 28),
-        new THREE.MeshStandardMaterial({ map: ballTex, roughness: 0.12, metalness: 0.25, emissive: 0x2a0a40, emissiveIntensity: 0.4 })
+        new THREE.MeshStandardMaterial({ map: ballTex, roughness: 0.12, metalness: 0.25, emissive: xmas ? 0x400008 : 0x2a0a40, emissiveIntensity: 0.4 })
       );
       scene.add(ball);
+
+      // ---------- Christmas extras (only in season) ----------
+      let lights: THREE.InstancedMesh | null = null;
+      let snow: THREE.Points | null = null;
+      let snowVel: Float32Array | null = null;
+      const xmasColors = [0xff2030, 0x20e060, 0xffd34d, 0xffffff];
+      const SNOW_BOX = { x: 8, y: 6, z0: LANE_Z0 + 3, z1: LANE_Z0 - LANE_LEN };
+      if (xmas) {
+        // Santa hat on the head pin
+        const hat = new THREE.Group();
+        const red = new THREE.MeshStandardMaterial({ color: 0xd4102a, roughness: 0.7 });
+        const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, emissive: 0x333333 });
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.34, 20), red);
+        cone.position.y = 0.17;
+        cone.rotation.z = -0.35;
+        cone.position.x = 0.04;
+        const brim = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.035, 10, 24), white);
+        brim.rotation.x = Math.PI / 2;
+        const pom = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), white);
+        pom.position.set(0.15, 0.33, 0);
+        hat.add(cone, brim, pom);
+        hat.position.y = 0.7 * PIN_SCALE;
+        pins[0].obj.add(hat);
+
+        // string lights along both gutters
+        const perSide = lowPower ? 22 : 34;
+        lights = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), perSide * 2);
+        const m = new THREE.Matrix4();
+        let k = 0;
+        for (const side of [-1, 1]) {
+          for (let i = 0; i < perSide; i++) {
+            const z = LANE_Z0 - (i / (perSide - 1)) * LANE_LEN;
+            m.makeTranslation(side * (LANE_W / 2 + 0.47), 0.12 + Math.sin(i * 1.3) * 0.02, z);
+            lights.setMatrixAt(k++, m);
+          }
+        }
+        scene.add(lights);
+
+        // falling snow
+        const count = lowPower ? 220 : 500;
+        const pos = new Float32Array(count * 3);
+        snowVel = new Float32Array(count);
+        for (let i = 0; i < count; i++) {
+          pos[i * 3] = (Math.random() - 0.5) * SNOW_BOX.x;
+          pos[i * 3 + 1] = Math.random() * SNOW_BOX.y;
+          pos[i * 3 + 2] = SNOW_BOX.z1 + Math.random() * (SNOW_BOX.z0 - SNOW_BOX.z1);
+          snowVel[i] = 0.35 + Math.random() * 0.5;
+        }
+        const flake = document.createElement('canvas');
+        flake.width = flake.height = 32;
+        const fc = flake.getContext('2d')!;
+        const fg = fc.createRadialGradient(16, 16, 0, 16, 16, 16);
+        fg.addColorStop(0, 'rgba(255,255,255,1)');
+        fg.addColorStop(0.5, 'rgba(255,255,255,0.6)');
+        fg.addColorStop(1, 'rgba(255,255,255,0)');
+        fc.fillStyle = fg;
+        fc.fillRect(0, 0, 32, 32);
+        const sg = new THREE.BufferGeometry();
+        sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        snow = new THREE.Points(sg, new THREE.PointsMaterial({
+          size: 0.09, map: new THREE.CanvasTexture(flake), transparent: true, depthWrite: false, opacity: 0.9,
+        }));
+        scene.add(snow);
+      }
+      let lightPhase = -1;
+      function updateXmas(dt: number) {
+        if (lights) {
+          const phase = Math.floor(performance.now() / 650);
+          if (phase !== lightPhase) {
+            lightPhase = phase;
+            const c = new THREE.Color();
+            for (let i = 0; i < lights.count; i++) lights.setColorAt(i, c.setHex(xmasColors[(i + phase) % xmasColors.length]));
+            if (lights.instanceColor) lights.instanceColor.needsUpdate = true;
+          }
+        }
+        if (snow && snowVel) {
+          const a = snow.geometry.getAttribute('position') as THREE.BufferAttribute;
+          const t = performance.now() / 1000;
+          for (let i = 0; i < snowVel.length; i++) {
+            let y = a.getY(i) - snowVel[i] * dt;
+            if (y < 0) y += SNOW_BOX.y;
+            a.setY(i, y);
+            a.setX(i, a.getX(i) + Math.sin(t + i) * 0.12 * dt);
+          }
+          a.needsUpdate = true;
+        }
+      }
+      updateXmas(0);
       const ballGlow = new THREE.PointLight(0xff2e93, 6, 3, 2);
       scene.add(ballGlow);
 
@@ -288,8 +395,13 @@ export default function Hero3D() {
         cyanLight.intensity = glow ? 55 : 30;
         pinMat.emissive.set(glow ? 0x5a2aff : 0x000000);
         pinMat.emissiveIntensity = glow ? 0.35 : 0;
-        neonPink.color.set(glow ? 0xff00ff : 0xff2e93);
-        neonCyan.color.set(glow ? 0x39ff14 : 0x00f0ff);
+        if (xmas) {
+          neonPink.color.set(glow ? 0xff1a40 : 0xd4102a);
+          neonCyan.color.set(glow ? 0x39ff14 : 0x1f9d4c);
+        } else {
+          neonPink.color.set(glow ? 0xff00ff : 0xff2e93);
+          neonCyan.color.set(glow ? 0x39ff14 : 0x00f0ff);
+        }
       }
       applyGlow();
       const glowObserver = new MutationObserver(applyGlow);
@@ -388,6 +500,8 @@ export default function Hero3D() {
         camera.position.x += (baseX + mouse.x * 0.35 - camera.position.x) * Math.min(dt * 2, 1);
         camera.position.y += ((isSmall() ? 2.4 : 2.1) - mouse.y * 0.2 - camera.position.y) * Math.min(dt * 2, 1);
         camera.lookAt(lookTarget);
+
+        updateXmas(dt);
 
         // neon pulse
         const pulse = 0.85 + Math.sin(performance.now() / 600) * 0.15;

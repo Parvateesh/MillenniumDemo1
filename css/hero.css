@@ -258,3 +258,12 @@
     background: linear-gradient(0deg, rgba(10, 1, 24, 0.95) 0%, rgba(10, 1, 24, 0.82) 55%, rgba(10, 1, 24, 0.55) 100%);
   }
 }
+
+/* Christmas wording for the hero gift-card chip (components/GiftHeroChip.tsx, dates in lib/season.ts) */
+.gift-hero-chip.gift-hero-chip--holiday {
+  color: #fff;
+  border-color: #ff2030;
+  background: linear-gradient(90deg, rgba(212, 16, 42, 0.28), rgba(31, 157, 76, 0.28));
+  box-shadow: 0 0 14px rgba(255, 32, 48, 0.45), inset 0 0 10px rgba(32, 224, 96, 0.2);
+}
+.gift-hero-chip.gift-hero-chip--holiday span { color: #ffd34d; }

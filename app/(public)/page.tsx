@@ -3,6 +3,7 @@ import GiftCardSection from '@/components/GiftCardSection';
 import HeroTag from '@/components/HeroTag';
 import EmailBookingCallout from '@/components/EmailBookingCallout';
 import Hero3D from '@/components/Hero3D';
+import GiftHeroChip from '@/components/GiftHeroChip';
 
 export default function HomePage() {
   return (
@@ -28,7 +29,7 @@ export default function HomePage() {
             <span>$2.99 per game · $2.99 shoes every Tuesday &amp; Sunday — all day, walk-ins welcome</span>
             <span className="hero-deal-price">$2.99</span>
           </div>
-          <Link className="gift-hero-chip" href="/gift-cards">🎁 New: Gift cards &amp; eGift cards are here <span>→</span></Link>
+          <GiftHeroChip />
           <div className="hero-ctas">
             <a className="btn btn-primary" href="mailto:info@millenniumbowllr.com?subject=Party%20%2F%20Event%20Booking">Email to Book a Party or Event <span className="btn-arrow">→</span></a>
             <Link className="btn btn-secondary" href="/parties">Party Packages <span className="btn-arrow">→</span></Link>
