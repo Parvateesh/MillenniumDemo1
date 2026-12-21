@@ -56,7 +56,7 @@ export default function KitchenPage() {
             ))}
           </div>
 
-          <div className="order-cta-banner" data-animate="">
+          <div className="order-cta-banner">
             <div className="order-cta-left">
               <div className="order-cta-icon">🍕</div>
               <div>
