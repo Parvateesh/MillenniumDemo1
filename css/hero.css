@@ -228,3 +228,42 @@
   .hero h1 { font-size: clamp(2rem, 8vw, 4rem); }
   .hero-stats { margin-top: 2rem; padding-top: 1.5rem; }
 }
+
+/* ---------- 3D lane (components/Hero3D.tsx) ---------- */
+.hero-3d {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  cursor: pointer;
+}
+.hero-3d.ready { opacity: 1; }
+.hero-3d canvas { width: 100% !important; height: 100% !important; display: block; }
+/* keep the text readable: dark fade on the text side */
+.hero.hero-3d-on::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(10, 1, 24, 0.92) 0%, rgba(10, 1, 24, 0.75) 38%, rgba(10, 1, 24, 0.15) 62%, rgba(10, 1, 24, 0) 100%),
+              linear-gradient(0deg, rgba(10, 1, 24, 0.9) 0%, rgba(10, 1, 24, 0) 25%);
+}
+/* the 3D lane replaces the floating emoji pins */
+.hero.hero-3d-on .floating-pins { display: none; }
+
+@media (max-width: 900px) {
+  .hero.hero-3d-on::after {
+    background: linear-gradient(0deg, rgba(10, 1, 24, 0.95) 0%, rgba(10, 1, 24, 0.82) 55%, rgba(10, 1, 24, 0.55) 100%);
+  }
+}
+
+/* Christmas wording for the hero gift-card chip (components/GiftHeroChip.tsx, dates in lib/season.ts) */
+.gift-hero-chip.gift-hero-chip--holiday {
+  color: #fff;
+  border-color: #ff2030;
+  background: linear-gradient(90deg, rgba(212, 16, 42, 0.28), rgba(31, 157, 76, 0.28));
+  box-shadow: 0 0 14px rgba(255, 32, 48, 0.45), inset 0 0 10px rgba(32, 224, 96, 0.2);
+}
+.gift-hero-chip.gift-hero-chip--holiday span { color: #ffd34d; }

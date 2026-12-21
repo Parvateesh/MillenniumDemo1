@@ -7,6 +7,7 @@ import ConfirmModal from '@/components/ConfirmModal';
 export default function ContactPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
 
   const firstNameRef = useRef<HTMLInputElement>(null);
@@ -18,9 +19,13 @@ export default function ContactPage() {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // Read the button now: React clears e.currentTarget once the handler awaits.
+    const btn = e.currentTarget.querySelector<HTMLButtonElement>('[type="submit"]');
     setSending(true);
+    setError('');
+    let ok = false;
     try {
-      await fetch('/api/contact', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -32,12 +37,21 @@ export default function ContactPage() {
           message: messageRef.current?.value,
         }),
       });
+      const data = await res.json().catch(() => ({}));
+      ok = res.ok && data.ok !== false;
+      if (!ok && data.error && res.status === 400) {
+        setError(`${data.error}. Please check the form and try again.`);
+        return;
+      }
     } catch {
-      // still show success — don't leave user hanging
+      ok = false;
     } finally {
       setSending(false);
     }
-    const btn = e.currentTarget.querySelector<HTMLButtonElement>('[type="submit"]');
+    if (!ok) {
+      setError('Sorry, your message didn\u2019t go through. Please call us at (501) 791-9150 or email info@millenniumbowllr.com.');
+      return;
+    }
     if (btn) {
       const rect = btn.getBoundingClientRect();
       confettiBurst(rect.left + rect.width / 2, rect.top, 50);
@@ -91,6 +105,7 @@ export default function ContactPage() {
                 <button type="submit" className="btn btn-primary btn-full" disabled={sending}>
                   {sending ? 'Sending…' : 'Send Message →'}
                 </button>
+                {error && <p className="form-error" role="alert">{error}</p>}
               </form>
             </div>
           </div>
