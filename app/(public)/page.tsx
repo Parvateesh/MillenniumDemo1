@@ -2,11 +2,13 @@ import Link from 'next/link';
 import GiftCardSection from '@/components/GiftCardSection';
 import HeroTag from '@/components/HeroTag';
 import EmailBookingCallout from '@/components/EmailBookingCallout';
+import Hero3D from '@/components/Hero3D';
 
 export default function HomePage() {
   return (
     <>
       <section className="hero">
+        <Hero3D />
         <div className="floating-pins">
           <div className="pin" title="Click me!" role="button" tabIndex={0}>🎳</div>
           <div className="pin" title="Click me!" role="button" tabIndex={0}>🎳</div>
